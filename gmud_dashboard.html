@@ -1,381 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de GMUDs Evolutivas</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-<h2 class="sr-only">Dashboard de GMUDs Evolutivas — gerencie, filtre e acompanhe suas mudanças</h2>
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.1);
+      --border-md: rgba(0,0,0,0.18);
+      --text: #1a1917;
+      --text-2: #5c5b57;
+      --text-3: #9a9891;
+      --accent: #1a56db;
+      --accent-bg: #eff4ff;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
 
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font-sans); }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110;
+        --surface: #1c1c1a;
+        --surface2: #252522;
+        --border: rgba(255,255,255,0.08);
+        --border-md: rgba(255,255,255,0.15);
+        --text: #f0efe9;
+        --text-2: #a3a29d;
+        --text-3: #5c5b57;
+        --accent: #6b94f5;
+        --accent-bg: #1a2340;
+      }
+    }
 
-.top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 0 1rem;
-  border-bottom: 0.5px solid var(--color-border-tertiary);
-  margin-bottom: 1.25rem;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
 
-.top-bar h1 {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
+    /* ── Sidebar ── */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
 
-.top-bar span {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
 
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
-  margin-bottom: 1.25rem;
-}
+    .brand {
+      padding: 0 0.5rem;
+    }
 
-.kpi {
-  background: var(--color-background-secondary);
-  border-radius: var(--border-radius-md);
-  padding: 0.9rem 1rem;
-}
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 4px;
+    }
 
-.kpi-label {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  margin-bottom: 4px;
-}
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
 
-.kpi-value {
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
-.kpi-sub {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  margin-top: 2px;
-}
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
 
-.toolbar {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-bg); color: var(--accent); }
 
-.toolbar input[type=text] {
-  flex: 1;
-  min-width: 160px;
-  font-size: 13px;
-  padding: 0 10px;
-  height: 34px;
-  border-radius: var(--border-radius-md);
-  border: 0.5px solid var(--color-border-secondary);
-  background: var(--color-background-primary);
-  color: var(--color-text-primary);
-}
+    .nav-icon { font-size: 15px; width: 18px; text-align: center; }
 
-.toolbar select {
-  font-size: 13px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: var(--border-radius-md);
-  border: 0.5px solid var(--color-border-secondary);
-  background: var(--color-background-primary);
-  color: var(--color-text-primary);
-}
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 0.75rem 0.5rem 0;
+      border-top: 1px solid var(--border);
+    }
 
-.btn-new {
-  background: var(--color-background-primary);
-  border: 0.5px solid var(--color-border-secondary);
-  border-radius: var(--border-radius-md);
-  padding: 0 14px;
-  height: 34px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
+    .sidebar-footer p {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
 
-.btn-new:hover { background: var(--color-background-secondary); }
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      padding: 2rem 2.5rem;
+      min-width: 0;
+    }
 
-.table-wrap {
-  border: 0.5px solid var(--color-border-tertiary);
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-}
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  table-layout: fixed;
-}
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
 
-thead th {
-  background: var(--color-background-secondary);
-  padding: 9px 12px;
-  text-align: left;
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  border-bottom: 0.5px solid var(--color-border-tertiary);
-}
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-top: 3px;
+    }
 
-tbody tr {
-  border-bottom: 0.5px solid var(--color-border-tertiary);
-  transition: background 0.1s;
-}
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
 
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--color-background-secondary); }
+    .btn-primary:hover { opacity: 0.88; }
 
-td {
-  padding: 10px 12px;
-  color: var(--color-text-primary);
-  vertical-align: middle;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+    /* ── KPIs ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
 
-.badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 500;
-}
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+    }
 
-.badge-planejada { background: #E6F1FB; color: #185FA5; }
-.badge-em-andamento { background: #FAEEDA; color: #854F0B; }
-.badge-concluida { background: #EAF3DE; color: #3B6D11; }
-.badge-cancelada { background: #FCEBEB; color: #A32D2D; }
-.badge-aguardando { background: #EEEDFE; color: #3C3489; }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
 
-@media (prefers-color-scheme: dark) {
-  .badge-planejada { background: #0C447C; color: #B5D4F4; }
-  .badge-em-andamento { background: #633806; color: #FAC775; }
-  .badge-concluida { background: #27500A; color: #C0DD97; }
-  .badge-cancelada { background: #791F1F; color: #F7C1C1; }
-  .badge-aguardando { background: #3C3489; color: #CECBF6; }
-}
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+    }
 
-.jira-link {
-  color: #185FA5;
-  text-decoration: none;
-  font-size: 12px;
-}
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
 
-.jira-link:hover { text-decoration: underline; }
+    .kpi-card.accent-blue .kpi-value { color: #1a56db; }
+    .kpi-card.accent-amber .kpi-value { color: #b45309; }
+    .kpi-card.accent-green .kpi-value { color: #166534; }
+    .kpi-card.accent-red .kpi-value { color: #b91c1c; }
 
-.action-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-size: 14px;
-}
+    @media (prefers-color-scheme: dark) {
+      .kpi-card.accent-blue .kpi-value { color: #6b94f5; }
+      .kpi-card.accent-amber .kpi-value { color: #fbbf24; }
+      .kpi-card.accent-green .kpi-value { color: #4ade80; }
+      .kpi-card.accent-red .kpi-value { color: #f87171; }
+    }
 
-.action-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
-/* Modal */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.35);
-  z-index: 100;
-  align-items: center;
-  justify-content: center;
-}
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
 
-.modal-overlay.open { display: flex; }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-size: 14px;
+      pointer-events: none;
+    }
 
-.modal {
-  background: var(--color-background-primary);
-  border-radius: var(--border-radius-lg);
-  border: 0.5px solid var(--color-border-secondary);
-  width: 560px;
-  max-width: 96vw;
-  padding: 1.5rem;
-  max-height: 90vh;
-  overflow-y: auto;
-}
+    .toolbar input[type=text] {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px 0 32px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-md);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
 
-.modal h2 {
-  font-size: 16px;
-  font-weight: 500;
-  margin-bottom: 1.25rem;
-  color: var(--color-text-primary);
-}
+    .toolbar input[type=text]:focus { border-color: var(--accent); }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
+    .toolbar select {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-md);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
+    /* ── Table ── */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
 
-.form-group.full { grid-column: 1 / -1; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
 
-.form-group label {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  font-weight: 500;
-}
+    thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-  font-size: 13px;
-  padding: 7px 10px;
-  border-radius: var(--border-radius-md);
-  border: 0.5px solid var(--color-border-secondary);
-  background: var(--color-background-primary);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-}
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
 
-.form-group textarea {
-  resize: vertical;
-  min-height: 70px;
-}
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
 
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 1.25rem;
-}
+    td {
+      padding: 11px 14px;
+      vertical-align: middle;
+      color: var(--text);
+    }
 
-.btn-cancel {
-  background: none;
-  border: 0.5px solid var(--color-border-secondary);
-  border-radius: var(--border-radius-md);
-  padding: 7px 16px;
-  font-size: 13px;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-}
+    td.mono {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+    }
 
-.btn-save {
-  background: var(--color-background-primary);
-  border: 0.5px solid var(--color-border-primary);
-  border-radius: var(--border-radius-md);
-  padding: 7px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--color-text-primary);
-}
+    td.muted { color: var(--text-2); }
 
-.btn-save:hover { background: var(--color-background-secondary); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
-.empty-state {
-  text-align: center;
-  padding: 2.5rem;
-  color: var(--color-text-tertiary);
-  font-size: 13px;
-}
+    .badge::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
-.col-id { width: 80px; }
-.col-titulo { width: 20%; }
-.col-resp { width: 14%; }
-.col-data { width: 100px; }
-.col-sistema { width: 14%; }
-.col-status { width: 120px; }
-.col-jira { width: 90px; }
-.col-acoes { width: 70px; text-align: right; }
-</style>
+    .s-planejada        { background: #eff4ff; color: #1a56db; }
+    .s-planejada::before { background: #1a56db; }
+    .s-aguardando       { background: #faf5ff; color: #7c3aed; }
+    .s-aguardando::before { background: #7c3aed; }
+    .s-andamento        { background: #fffbeb; color: #b45309; }
+    .s-andamento::before { background: #f59e0b; }
+    .s-concluida        { background: #f0fdf4; color: #166534; }
+    .s-concluida::before { background: #22c55e; }
+    .s-cancelada        { background: #fef2f2; color: #b91c1c; }
+    .s-cancelada::before { background: #ef4444; }
 
-<div class="top-bar">
-  <div>
-    <h1>GMUDs Evolutivas</h1>
-    <span id="subtitle">Gerenciamento de mudanças</span>
-  </div>
+    @media (prefers-color-scheme: dark) {
+      .s-planejada        { background: #1a2340; color: #6b94f5; }
+      .s-planejada::before { background: #6b94f5; }
+      .s-aguardando       { background: #2d1f4a; color: #c4b5fd; }
+      .s-aguardando::before { background: #a78bfa; }
+      .s-andamento        { background: #2a1f00; color: #fbbf24; }
+      .s-andamento::before { background: #fbbf24; }
+      .s-concluida        { background: #052e16; color: #4ade80; }
+      .s-concluida::before { background: #4ade80; }
+      .s-cancelada        { background: #3b0a0a; color: #f87171; }
+      .s-cancelada::before { background: #f87171; }
+    }
+
+    .prio-alta   { background: #fef2f2; color: #b91c1c; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
+    .prio-media  { background: #fffbeb; color: #92400e; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
+    .prio-baixa  { background: #f0fdf4; color: #14532d; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
+
+    @media (prefers-color-scheme: dark) {
+      .prio-alta   { background: #3b0a0a; color: #f87171; }
+      .prio-media  { background: #2a1f00; color: #fbbf24; }
+      .prio-baixa  { background: #052e16; color: #4ade80; }
+    }
+
+    .jira-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .jira-link:hover { text-decoration: underline; }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-3);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .action-btn:hover { background: var(--surface2); color: var(--text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 2rem;
+      color: var(--text-3);
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-title { font-size: 15px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+    .empty-desc { font-size: 13px; }
+
+    /* ── Modal ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-lg);
+      width: 580px;
+      max-width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      animation: modal-in 0.18s ease;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h2 { font-size: 16px; font-weight: 600; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-3);
+      font-size: 20px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      line-height: 1;
+    }
+
+    .close-btn:hover { background: var(--surface2); color: var(--text); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      padding: 8px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-md);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    .required { color: #ef4444; margin-left: 2px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: background 0.15s;
+    }
+
+    .btn-ghost:hover { background: var(--surface2); }
+
+    /* ── Detail panel ── */
+    .detail-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 199;
+    }
+
+    .detail-overlay.open { display: block; }
+
+    .detail-panel {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 400px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border-md);
+      padding: 1.75rem;
+      overflow-y: auto;
+      z-index: 200;
+      transition: right 0.25s ease;
+    }
+
+    .detail-panel.open { right: 0; }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-id {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-bottom: 4px;
+    }
+
+    .detail-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .detail-section { margin-bottom: 1.25rem; }
+
+    .detail-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+
+    .detail-row + .detail-row { border-top: 1px solid var(--border); }
+
+    .detail-row-label { color: var(--text-2); }
+    .detail-row-value { color: var(--text); font-weight: 500; text-align: right; max-width: 60%; }
+
+    .detail-obs {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.65;
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 1.5rem;
+    }
+
+    .btn-edit {
+      flex: 1;
+      padding: 9px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-edit:hover { opacity: 0.75; }
+
+    .btn-delete {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius);
+      background: #fef2f2;
+      color: #b91c1c;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-delete { background: #3b0a0a; color: #f87171; border-color: #7f1d1d; }
+    }
+
+    .btn-delete:hover { opacity: 0.75; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { padding: 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .detail-panel { width: 100%; right: -100%; }
+      table { font-size: 12px; }
+      td, thead th { padding: 9px 10px; }
+    }
+
+    .col-id     { width: 100px; }
+    .col-titulo { }
+    .col-resp   { width: 130px; }
+    .col-data   { width: 100px; }
+    .col-status { width: 150px; }
+    .col-prio   { width: 80px; }
+    .col-jira   { width: 80px; }
+    .col-acoes  { width: 80px; text-align: right; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-tag">Gerenciamento</div>
+      <div class="brand-name">GMUDs</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="setView('lista')">
+        <span class="nav-icon">☰</span> Lista
+      </button>
+      <button class="nav-item" onclick="setView('kanban')">
+        <span class="nav-icon">⊞</span> Kanban
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <p>Dados salvos localmente no navegador via localStorage.</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>GMUDs Evolutivas</h1>
+        <p id="subtitle-text">Carregando...</p>
+      </div>
+      <button class="btn-primary" onclick="openModal()">
+        <span>+</span> Nova GMUD
+      </button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-sub">registradas</div>
+      </div>
+      <div class="kpi-card accent-blue">
+        <div class="kpi-label">Planejadas</div>
+        <div class="kpi-value" id="kpi-plan">0</div>
+        <div class="kpi-sub">aguardando</div>
+      </div>
+      <div class="kpi-card accent-amber">
+        <div class="kpi-label">Em andamento</div>
+        <div class="kpi-value" id="kpi-and">0</div>
+        <div class="kpi-sub">em execução</div>
+      </div>
+      <div class="kpi-card accent-green">
+        <div class="kpi-label">Concluídas</div>
+        <div class="kpi-value" id="kpi-conc">0</div>
+        <div class="kpi-sub">finalizadas</div>
+      </div>
+      <div class="kpi-card accent-red">
+        <div class="kpi-label">Canceladas</div>
+        <div class="kpi-value" id="kpi-canc">0</div>
+        <div class="kpi-sub">encerradas</div>
+      </div>
+    </div>
+
+    <!-- Lista view -->
+    <div id="view-lista">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="search" placeholder="Buscar por título, responsável ou sistema...">
+        </div>
+        <select id="filter-status">
+          <option value="">Todos os status</option>
+          <option value="Planejada">Planejada</option>
+          <option value="Aguardando aprovação">Aguardando aprovação</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluída">Concluída</option>
+          <option value="Cancelada">Cancelada</option>
+        </select>
+        <select id="filter-prio">
+          <option value="">Todas as prioridades</option>
+          <option value="Alta">Alta</option>
+          <option value="Média">Média</option>
+          <option value="Baixa">Baixa</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th class="col-titulo">Título</th>
+              <th class="col-resp">Responsável</th>
+              <th class="col-data">Data</th>
+              <th class="col-status">Status</th>
+              <th class="col-prio">Prior.</th>
+              <th class="col-jira">Jira</th>
+              <th class="col-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="empty-state" style="display:none">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">Nenhuma GMUD encontrada</div>
+            <div class="empty-desc">Clique em "+ Nova GMUD" para adicionar a primeira mudança.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kanban view -->
+    <div id="view-kanban" style="display:none">
+      <div id="kanban-board" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;"></div>
+    </div>
+
+  </main>
 </div>
 
-<div class="kpi-grid">
-  <div class="kpi">
-    <div class="kpi-label">Total de GMUDs</div>
-    <div class="kpi-value" id="kpi-total">0</div>
-    <div class="kpi-sub">cadastradas</div>
+<!-- Detail Panel -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <div>
+      <div class="detail-id" id="d-id"></div>
+      <div class="detail-title" id="d-titulo"></div>
+    </div>
+    <button class="close-btn" onclick="closeDetail()">×</button>
   </div>
-  <div class="kpi">
-    <div class="kpi-label">Planejadas</div>
-    <div class="kpi-value" id="kpi-plan">0</div>
-    <div class="kpi-sub">aguardando execução</div>
+  <div class="detail-section">
+    <div class="detail-section-label">Informações</div>
+    <div class="detail-row"><span class="detail-row-label">Status</span><span class="detail-row-value" id="d-status"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Responsável</span><span class="detail-row-value" id="d-resp"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Data prevista</span><span class="detail-row-value" id="d-data"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Sistema</span><span class="detail-row-value" id="d-sistema"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Ambiente</span><span class="detail-row-value" id="d-ambiente"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Prioridade</span><span class="detail-row-value" id="d-prioridade"></span></div>
+    <div class="detail-row" id="d-jira-row"><span class="detail-row-label">Jira</span><span class="detail-row-value" id="d-jira"></span></div>
   </div>
-  <div class="kpi">
-    <div class="kpi-label">Em andamento</div>
-    <div class="kpi-value" id="kpi-and">0</div>
-    <div class="kpi-sub">em execução</div>
+  <div class="detail-section" id="d-obs-section" style="display:none">
+    <div class="detail-section-label">Observações</div>
+    <div class="detail-obs" id="d-obs"></div>
   </div>
-  <div class="kpi">
-    <div class="kpi-label">Concluídas</div>
-    <div class="kpi-value" id="kpi-conc">0</div>
-    <div class="kpi-sub">finalizadas</div>
+  <div class="detail-actions">
+    <button class="btn-edit" id="d-edit-btn">Editar</button>
+    <button class="btn-delete" id="d-delete-btn">Excluir</button>
   </div>
-</div>
-
-<div class="toolbar">
-  <input type="text" id="search" placeholder="Buscar por título, responsável ou sistema...">
-  <select id="filter-status">
-    <option value="">Todos os status</option>
-    <option value="Planejada">Planejada</option>
-    <option value="Aguardando aprovação">Aguardando aprovação</option>
-    <option value="Em andamento">Em andamento</option>
-    <option value="Concluída">Concluída</option>
-    <option value="Cancelada">Cancelada</option>
-  </select>
-  <button class="btn-new" onclick="openModal()">+ Nova GMUD</button>
-</div>
-
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th class="col-id">ID</th>
-        <th class="col-titulo">Título</th>
-        <th class="col-resp">Responsável</th>
-        <th class="col-data">Data</th>
-        <th class="col-sistema">Sistema</th>
-        <th class="col-status">Status</th>
-        <th class="col-jira">Jira</th>
-        <th class="col-acoes">Ações</th>
-      </tr>
-    </thead>
-    <tbody id="table-body"></tbody>
-  </table>
-  <div id="empty-state" class="empty-state" style="display:none">Nenhuma GMUD encontrada. Clique em "+ Nova GMUD" para começar.</div>
 </div>
 
 <!-- Modal -->
-<div class="modal-overlay" id="modal-overlay">
+<div class="overlay" id="modal-overlay">
   <div class="modal">
-    <h2 id="modal-title">Nova GMUD</h2>
+    <div class="modal-header">
+      <h2 id="modal-title">Nova GMUD</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
     <div class="form-grid">
       <div class="form-group full">
-        <label>Título da GMUD *</label>
+        <label>Título <span class="required">*</span></label>
         <input type="text" id="f-titulo" placeholder="Ex: Atualização módulo de pagamentos v2.3">
       </div>
       <div class="form-group">
-        <label>Responsável *</label>
+        <label>Responsável <span class="required">*</span></label>
         <input type="text" id="f-resp" placeholder="Nome do responsável">
       </div>
       <div class="form-group">
-        <label>Data prevista *</label>
+        <label>Data prevista <span class="required">*</span></label>
         <input type="date" id="f-data">
       </div>
       <div class="form-group">
@@ -391,10 +858,6 @@ td {
           <option>Concluída</option>
           <option>Cancelada</option>
         </select>
-      </div>
-      <div class="form-group full">
-        <label>Link do card no Jira</label>
-        <input type="url" id="f-jira" placeholder="https://jira.empresa.com/browse/PROJ-123">
       </div>
       <div class="form-group">
         <label>Ambiente</label>
@@ -415,53 +878,192 @@ td {
         </select>
       </div>
       <div class="form-group full">
+        <label>Link do card no Jira</label>
+        <input type="url" id="f-jira" placeholder="https://jira.empresa.com/browse/PROJ-123">
+      </div>
+      <div class="form-group full">
         <label>Descrição / Observações</label>
-        <textarea id="f-obs" placeholder="Descreva o objetivo da mudança, impactos esperados, janela de manutenção..."></textarea>
+        <textarea id="f-obs" placeholder="Descreva o objetivo, impactos esperados, janela de manutenção..."></textarea>
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-save" onclick="saveGmud()">Salvar GMUD</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveGmud()">Salvar GMUD</button>
     </div>
   </div>
 </div>
 
 <script>
+const STORAGE_KEY = 'gmud_dashboard_v1';
 let gmudList = [];
 let editingId = null;
+let detailId = null;
 let counter = 1;
+let currentView = 'lista';
 
-const statusClass = {
-  'Planejada': 'badge-planejada',
-  'Aguardando aprovação': 'badge-aguardando',
-  'Em andamento': 'badge-em-andamento',
-  'Concluída': 'badge-concluida',
-  'Cancelada': 'badge-cancelada'
-};
+// ── Persist ──
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ list: gmudList, counter }));
+}
 
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      gmudList = d.list || [];
+      counter = d.counter || 1;
+    }
+  } catch(e) { gmudList = []; counter = 1; }
+}
+
+// ── Helpers ──
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function statusClass(s) {
+  const map = {
+    'Planejada': 's-planejada',
+    'Aguardando aprovação': 's-aguardando',
+    'Em andamento': 's-andamento',
+    'Concluída': 's-concluida',
+    'Cancelada': 's-cancelada'
+  };
+  return map[s] || '';
+}
+
+function prioClass(p) {
+  if (p === 'Alta') return 'prio-alta';
+  if (p === 'Média') return 'prio-media';
+  if (p === 'Baixa') return 'prio-baixa';
+  return '';
+}
+
+// ── Views ──
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-lista').style.display = v === 'lista' ? 'block' : 'none';
+  document.getElementById('view-kanban').style.display = v === 'kanban' ? 'block' : 'none';
+  document.querySelectorAll('.nav-item').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && v === 'lista') || (i === 1 && v === 'kanban'));
+  });
+  render();
+}
+
+// ── Render ──
+function render() {
+  const search = (document.getElementById('search')?.value || '').toLowerCase();
+  const fStatus = document.getElementById('filter-status')?.value || '';
+  const fPrio = document.getElementById('filter-prio')?.value || '';
+
+  // KPIs
+  document.getElementById('kpi-total').textContent = gmudList.length;
+  document.getElementById('kpi-plan').textContent = gmudList.filter(g => g.status === 'Planejada').length;
+  document.getElementById('kpi-and').textContent = gmudList.filter(g => g.status === 'Em andamento').length;
+  document.getElementById('kpi-conc').textContent = gmudList.filter(g => g.status === 'Concluída').length;
+  document.getElementById('kpi-canc').textContent = gmudList.filter(g => g.status === 'Cancelada').length;
+
+  // Subtitle
+  const hoje = new Date();
+  const proximas = gmudList.filter(g => {
+    if (!g.data || g.status === 'Concluída' || g.status === 'Cancelada') return false;
+    const d = new Date(g.data + 'T00:00:00');
+    const diff = (d - hoje) / 86400000;
+    return diff >= 0 && diff <= 7;
+  });
+  document.getElementById('subtitle-text').textContent =
+    proximas.length > 0 ? `${proximas.length} GMUD(s) nos próximos 7 dias` : 'Nenhuma GMUD nos próximos 7 dias';
+
+  if (currentView === 'lista') renderLista(search, fStatus, fPrio);
+  if (currentView === 'kanban') renderKanban();
+}
+
+function renderLista(search, fStatus, fPrio) {
+  const filtered = gmudList.filter(g => {
+    const ms = !search || [g.titulo, g.resp, g.sistema, g.id].some(f => (f||'').toLowerCase().includes(search));
+    const mSt = !fStatus || g.status === fStatus;
+    const mPr = !fPrio || g.prioridade === fPrio;
+    return ms && mSt && mPr;
+  });
+
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(g => `
+    <tr onclick="openDetail('${g.id}')" style="cursor:pointer">
+      <td class="mono">${g.id}</td>
+      <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${g.titulo}">${g.titulo}</td>
+      <td class="muted" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${g.resp}">${g.resp}</td>
+      <td class="muted">${fmtDate(g.data)}</td>
+      <td><span class="badge ${statusClass(g.status)}">${g.status}</span></td>
+      <td>${g.prioridade ? `<span class="${prioClass(g.prioridade)}">${g.prioridade}</span>` : '—'}</td>
+      <td onclick="event.stopPropagation()">${g.jira ? `<a class="jira-link" href="${g.jira}" target="_blank" rel="noopener">Abrir ↗</a>` : '—'}</td>
+      <td style="text-align:right" onclick="event.stopPropagation()">
+        <button class="action-btn" title="Editar" onclick="openModal('${g.id}')">✎</button>
+        <button class="action-btn" title="Excluir" onclick="confirmDelete('${g.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderKanban() {
+  const statuses = ['Planejada','Aguardando aprovação','Em andamento','Concluída','Cancelada'];
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = statuses.map(s => {
+    const items = gmudList.filter(g => g.status === s);
+    return `
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+          <span>${s}</span>
+          <span style="background:var(--surface2);border-radius:20px;padding:1px 8px;font-size:11px;">${items.length}</span>
+        </div>
+        ${items.length === 0 ? `<div style="font-size:12px;color:var(--text-3);text-align:center;padding:20px 0;">Nenhuma</div>` : ''}
+        ${items.map(g => `
+          <div onclick="openDetail('${g.id}')" style="background:var(--surface2);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);">
+            <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-3);margin-bottom:4px;">${g.id}</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:6px;line-height:1.4;">${g.titulo}</div>
+            <div style="font-size:12px;color:var(--text-2);">${g.resp}</div>
+            ${g.data ? `<div style="font-size:11px;color:var(--text-3);margin-top:4px;">📅 ${fmtDate(g.data)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>`;
+  }).join('');
+}
+
+// ── Modal ──
 function openModal(id) {
+  closeDetail();
   editingId = id || null;
-  const m = document.getElementById('modal-title');
+  document.getElementById('modal-title').textContent = id ? 'Editar GMUD' : 'Nova GMUD';
+  const fields = ['f-titulo','f-resp','f-data','f-sistema','f-jira','f-obs'];
+  fields.forEach(f => { document.getElementById(f).value = ''; });
+  document.getElementById('f-status').value = 'Planejada';
+  document.getElementById('f-ambiente').value = '';
+  document.getElementById('f-prioridade').value = '';
+
   if (id) {
-    m.textContent = 'Editar GMUD';
     const g = gmudList.find(x => x.id === id);
     if (g) {
-      document.getElementById('f-titulo').value = g.titulo;
-      document.getElementById('f-resp').value = g.resp;
-      document.getElementById('f-data').value = g.data;
-      document.getElementById('f-sistema').value = g.sistema;
-      document.getElementById('f-status').value = g.status;
-      document.getElementById('f-jira').value = g.jira;
+      document.getElementById('f-titulo').value = g.titulo || '';
+      document.getElementById('f-resp').value = g.resp || '';
+      document.getElementById('f-data').value = g.data || '';
+      document.getElementById('f-sistema').value = g.sistema || '';
+      document.getElementById('f-status').value = g.status || 'Planejada';
+      document.getElementById('f-jira').value = g.jira || '';
       document.getElementById('f-ambiente').value = g.ambiente || '';
       document.getElementById('f-prioridade').value = g.prioridade || '';
       document.getElementById('f-obs').value = g.obs || '';
     }
-  } else {
-    m.textContent = 'Nova GMUD';
-    ['f-titulo','f-resp','f-data','f-sistema','f-jira','f-obs'].forEach(f => document.getElementById(f).value = '');
-    document.getElementById('f-status').value = 'Planejada';
-    document.getElementById('f-ambiente').value = '';
-    document.getElementById('f-prioridade').value = '';
   }
   document.getElementById('modal-overlay').classList.add('open');
 }
@@ -479,86 +1081,89 @@ function saveGmud() {
     return;
   }
   const obj = {
-    id: editingId || ('GMUD-' + String(counter++).padStart(3,'0')),
-    titulo,
-    resp,
-    data,
+    id: editingId || ('GMUD-' + String(counter++).padStart(4,'0')),
+    titulo, resp, data,
     sistema: document.getElementById('f-sistema').value.trim(),
     status: document.getElementById('f-status').value,
     jira: document.getElementById('f-jira').value.trim(),
     ambiente: document.getElementById('f-ambiente').value,
     prioridade: document.getElementById('f-prioridade').value,
-    obs: document.getElementById('f-obs').value.trim()
+    obs: document.getElementById('f-obs').value.trim(),
+    criadoEm: editingId ? (gmudList.find(x=>x.id===editingId)||{}).criadoEm : new Date().toISOString()
   };
   if (editingId) {
     const idx = gmudList.findIndex(x => x.id === editingId);
-    gmudList[idx] = obj;
+    if (idx > -1) gmudList[idx] = obj;
   } else {
     gmudList.push(obj);
   }
+  save();
   closeModal();
   render();
 }
 
-function deleteGmud(id) {
-  if (!confirm('Deseja remover esta GMUD?')) return;
+// ── Delete ──
+function confirmDelete(id) {
+  if (!confirm('Deseja remover esta GMUD permanentemente?')) return;
   gmudList = gmudList.filter(x => x.id !== id);
+  save();
+  closeDetail();
   render();
 }
 
-function formatDate(d) {
-  if (!d) return '—';
-  const [y,m,day] = d.split('-');
-  return `${day}/${m}/${y}`;
-}
+// ── Detail ──
+function openDetail(id) {
+  const g = gmudList.find(x => x.id === id);
+  if (!g) return;
+  detailId = id;
+  document.getElementById('d-id').textContent = g.id;
+  document.getElementById('d-titulo').textContent = g.titulo;
+  document.getElementById('d-status').innerHTML = `<span class="badge ${statusClass(g.status)}">${g.status}</span>`;
+  document.getElementById('d-resp').textContent = g.resp || '—';
+  document.getElementById('d-data').textContent = fmtDate(g.data);
+  document.getElementById('d-sistema').textContent = g.sistema || '—';
+  document.getElementById('d-ambiente').textContent = g.ambiente || '—';
+  document.getElementById('d-prioridade').textContent = g.prioridade || '—';
 
-function render() {
-  const search = document.getElementById('search').value.toLowerCase();
-  const filterStatus = document.getElementById('filter-status').value;
-
-  const filtered = gmudList.filter(g => {
-    const matchSearch = !search || g.titulo.toLowerCase().includes(search) || g.resp.toLowerCase().includes(search) || g.sistema.toLowerCase().includes(search);
-    const matchStatus = !filterStatus || g.status === filterStatus;
-    return matchSearch && matchStatus;
-  });
-
-  const tbody = document.getElementById('table-body');
-  const empty = document.getElementById('empty-state');
-
-  document.getElementById('kpi-total').textContent = gmudList.length;
-  document.getElementById('kpi-plan').textContent = gmudList.filter(g => g.status === 'Planejada').length;
-  document.getElementById('kpi-and').textContent = gmudList.filter(g => g.status === 'Em andamento').length;
-  document.getElementById('kpi-conc').textContent = gmudList.filter(g => g.status === 'Concluída').length;
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = '';
-    empty.style.display = 'block';
-    return;
+  const jiraEl = document.getElementById('d-jira');
+  if (g.jira) {
+    jiraEl.innerHTML = `<a class="jira-link" href="${g.jira}" target="_blank" rel="noopener">Abrir card ↗</a>`;
+  } else {
+    jiraEl.textContent = '—';
   }
-  empty.style.display = 'none';
 
-  tbody.innerHTML = filtered.map(g => `
-    <tr>
-      <td style="font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary);">${g.id}</td>
-      <td title="${g.titulo}">${g.titulo}</td>
-      <td title="${g.resp}">${g.resp}</td>
-      <td>${formatDate(g.data)}</td>
-      <td title="${g.sistema}">${g.sistema || '—'}</td>
-      <td><span class="badge ${statusClass[g.status] || ''}">${g.status}</span></td>
-      <td>${g.jira ? `<a class="jira-link" href="${g.jira}" target="_blank">Abrir ↗</a>` : '—'}</td>
-      <td style="text-align:right;">
-        <button class="action-btn" onclick="openModal('${g.id}')" title="Editar">✎</button>
-        <button class="action-btn" onclick="deleteGmud('${g.id}')" title="Excluir">✕</button>
-      </td>
-    </tr>
-  `).join('');
+  const obsSection = document.getElementById('d-obs-section');
+  if (g.obs) {
+    document.getElementById('d-obs').textContent = g.obs;
+    obsSection.style.display = 'block';
+  } else {
+    obsSection.style.display = 'none';
+  }
+
+  document.getElementById('d-edit-btn').onclick = () => openModal(id);
+  document.getElementById('d-delete-btn').onclick = () => confirmDelete(id);
+
+  document.getElementById('detail-overlay').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
 }
 
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.getElementById('detail-panel').classList.remove('open');
+  detailId = null;
+}
+
+// ── Events ──
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('filter-status').addEventListener('change', render);
+document.getElementById('filter-prio').addEventListener('change', render);
 document.getElementById('modal-overlay').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
 
+// ── Init ──
+load();
 render();
 </script>
+</body>
+</html>
